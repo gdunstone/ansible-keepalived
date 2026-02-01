@@ -1,13 +1,12 @@
 ---
-
 keepalived_packages:
   - "keepalived"
 
 keepalived_health:
-  name: chk_script
-  script: "service docker start"
-  interval: 2
-  timeout: 3
+  - name: chk_script
+    script: "service docker start"
+    interval: 2
+    timeout: 3
 
 # Kept for backward compatibility only -- the role now resolves each vrrp_instance's interface
 # internally (per-instance, via unicast_src_ip/ansible_host IP-matching), so this is unused in-repo.
@@ -48,5 +47,5 @@ keepalived_service_force_restart: false
 #     peer_ip: "CHANGEME"
 #     track_script: chk_script
 #     # interface: enp6s18 # optional, overrides the auto-detected interface for this instance
-#     virtual_ip: 
+#     virtual_ip:
 #       - "CHANGEME"
