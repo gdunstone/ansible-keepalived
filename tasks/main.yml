@@ -14,6 +14,29 @@
     quiet: true
   tags: keepalived
 
+# A track_script that names no vrrp_script is ignored by keepalived, which then runs the instance
+# without a health check, so a typo would go unnoticed.
+- name: Check that keepalived_health is a list and that each track_script names one of its scripts
+  assert:
+    that:
+      - keepalived_health | default([], true) is sequence
+      - keepalived_health | default([], true) is not string
+      - keepalived_health | default([], true) is not mapping
+      - keepalived_health | default([], true) | rejectattr('name', 'defined') | list | length == 0
+      - keepalived_tracked_scripts | difference(keepalived_health | default([], true) | map(attribute='name')) | length == 0
+    fail_msg: >-
+      keepalived_health must be a list of scripts, each with a name, and the track_script of each
+      keepalived_vrrp_instances entry must be one of their names. Unknown track_script:
+      {{ keepalived_tracked_scripts | difference(keepalived_health | default([], true) | map(attribute='name', default='')) | join(', ') or 'none' }}.
+    quiet: true
+  vars:
+    # The first word only: a track_script can be followed by keepalived options, like `weight 10`.
+    keepalived_tracked_scripts: >-
+      {{ keepalived_vrrp_instances | default([]) | selectattr('track_script', 'defined')
+         | map(attribute='track_script') | map('string') | map('trim') | reject('equalto', '')
+         | map('split') | map('first') | unique | list }}
+  tags: keepalived
+
 - name: Install keepalived packages
   package:
     name: "{{ keepalived_packages }}"

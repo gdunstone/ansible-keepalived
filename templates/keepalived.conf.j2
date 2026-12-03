@@ -15,7 +15,7 @@ global_defs {
 }
 
 {% endif %}
-{% for kh in keepalived_health %}
+{% for kh in keepalived_health | default([], true) %}
 vrrp_script {{ kh.name }} {
    script "{{ kh.script }}"
    timeout  {{ kh.timeout }} 
@@ -73,10 +73,12 @@ vrrp_instance {{ instance.name }} {
 {% endfor %}
 {% endif %}
    }
-{% if instance.track_script is defined %}
+
+{% if instance.track_script | default('', true) | string | trim | length > 0 %}
    track_script {
     {{ instance.track_script }}
    }
+
 {% endif %}
    # The virtual ip address shared between the two loadbalancers
    virtual_ipaddress {

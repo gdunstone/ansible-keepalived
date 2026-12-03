@@ -2,11 +2,14 @@
 keepalived_packages:
   - "keepalived"
 
-keepalived_health:
-  - name: chk_script
-    script: "service docker start"
-    interval: 2
-    timeout: 3
+# Health check scripts, one vrrp_script block each. None by default. A vrrp_instance's
+# track_script must be the name of one of them. For example:
+# keepalived_health:
+#   - name: chk_script
+#     script: /usr/bin/nc -z -w 5 127.0.0.1 80
+#     interval: 2
+#     timeout: 3
+keepalived_health: []
 
 # Kept for backward compatibility only -- the role now resolves each vrrp_instance's interface
 # internally (per-instance, via unicast_src_ip/ansible_host IP-matching), so this is unused in-repo.
@@ -45,7 +48,7 @@ keepalived_service_force_restart: false
 #     priority: 200
 #     pass: password
 #     peer_ip: "CHANGEME"
-#     track_script: chk_script
+#     track_script: chk_script # optional, the name of a keepalived_health script
 #     # interface: enp6s18 # optional, overrides the auto-detected interface for this instance
 #     virtual_ip:
 #       - "CHANGEME"
