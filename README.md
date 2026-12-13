@@ -43,12 +43,13 @@ See [defaults/main.yml](defaults/main.yml) for all available variables:
 
 - `keepalived_packages` - Package list to install (default: `["keepalived"]`)
 - `keepalived_health` - Health check scripts, a list with one `vrrp_script` block each (default:
-  `[]`, none). Each entry has a `name`, the `script` to run, its `interval` and its `timeout`. An
-  instance tracks one with `track_script`, which is optional and must be one of these names, so a
-  typo cannot leave an instance without its health check: keepalived would ignore the unknown
-  script. The role checks it before writing the configuration. When `track_script` is unset, empty
-  or null, the `track_script` block is left out and the instance only fails over when its node
-  stops sending adverts.
+  `[]`, none). Each entry needs a `name`, the `script` to run, its `interval` and its `timeout`. An
+  instance tracks them with `track_script`, which is optional: one script name per line, each
+  optionally followed by keepalived options like `weight 10`. Every name must be one of these
+  scripts, so a typo cannot leave an instance without its health check: keepalived would ignore the
+  unknown script. The role checks both before writing the configuration. When `track_script` is
+  unset, empty, null or `false`, the `track_script` block is left out and the instance only fails
+  over when its node stops sending adverts.
 - `keepalived_connected_network_interface` - Kept for backward compatibility only. Each
   `vrrp_instance`'s interface is now auto-detected internally by the role (matching
   `unicast_src_ip`, or `ansible_host` if unset, against each interface's actual bound address), so

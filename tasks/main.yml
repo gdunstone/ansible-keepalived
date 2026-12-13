@@ -14,13 +14,18 @@
     quiet: true
   tags: keepalived
 
-- name: Check that keepalived_health is a list of scripts, each with a name
+# The template needs these four keys, so a missing one is reported here rather than as a template
+# error.
+- name: Check that keepalived_health is a list of scripts, each with a name, a script, an interval and a timeout
   assert:
     that:
       - keepalived_health | default([], true) is sequence
       - keepalived_health | default([], true) is not string
       - keepalived_health | default([], true) is not mapping
       - keepalived_health | default([], true) | rejectattr('name', 'defined') | list | length == 0
+      - keepalived_health | default([], true) | rejectattr('script', 'defined') | list | length == 0
+      - keepalived_health | default([], true) | rejectattr('interval', 'defined') | list | length == 0
+      - keepalived_health | default([], true) | rejectattr('timeout', 'defined') | list | length == 0
     fail_msg: >-
       keepalived_health must be a list of scripts, each with a name, a script, an interval and a
       timeout. See the README.
@@ -38,12 +43,15 @@
       keepalived_health scripts. Unknown: {{ keepalived_unknown_scripts | join(', ') }}.
     quiet: true
   vars:
-    # The first word only: a track_script can be followed by keepalived options, like `weight 10`.
+    # The first word of each line: a track_script can list several scripts, one per line, each
+    # followed by keepalived options, like `weight 10`. Values the template leaves out (unset, null,
+    # false, empty) are skipped, and names are compared as text, so a numeric name matches.
+    # regex_findall instead of split, which needs ansible-core 2.11.
     keepalived_unknown_scripts: >-
-      {{ keepalived_vrrp_instances | default([]) | selectattr('track_script', 'defined') | rejectattr('track_script', 'none')
-         | map(attribute='track_script') | map('string') | map('trim') | reject('equalto', '')
-         | map('split') | map('first') | unique
-         | difference(keepalived_health | default([], true) | map(attribute='name')) | list }}
+      {{ keepalived_vrrp_instances | default([]) | selectattr('track_script', 'defined')
+         | map(attribute='track_script') | select | map('string')
+         | map('regex_findall', '(?m)^\s*(\S+)') | flatten | unique
+         | difference(keepalived_health | default([], true) | map(attribute='name') | map('string')) | list }}
   tags: keepalived
 
 - name: Install keepalived packages

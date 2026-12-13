@@ -3,7 +3,7 @@ keepalived_packages:
   - "keepalived"
 
 # Health check scripts, one vrrp_script block each. None by default. A vrrp_instance's
-# track_script must be the name of one of them. For example:
+# track_script must name one or more of them, one per line. For example:
 # keepalived_health:
 #   - name: chk_script
 #     script: /usr/bin/nc -z -w 5 127.0.0.1 80
